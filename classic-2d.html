@@ -175,7 +175,15 @@ const LEVELS = [   // US rent per month (scaled by country)
   { n: '企业楼层', rent: 24000, cost: 100000 },
 ];
 
-const NAMES = ['Alex', 'Sam', 'Jordan', 'Maya', 'Leo', 'Priya', 'Noah', 'Sofia', 'Kenji', 'Ava', 'Mateo', 'Zoe', 'Omar', 'Lucia', 'Ethan', 'Chloe', 'Ravi', 'Emma', 'Diego', 'Nina', 'Liam', 'Aisha', 'Tom', 'Isla', 'Felix', 'Mia', 'Hugo', 'Yara'];
+// 员工名按岗位分池：名字就是岗位说明书（开发搭产品、销售谈单签单……）
+const NAMES_BY_ROLE = {
+  dev: ['程架构', '沈编译', '陆上线', '韩修补', '顾联调', '许跑通', '郑重构'],
+  design: ['顾留白', '沈审美', '陆调色', '许观感', '韩排版', '江配色', '郑打磨'],
+  sales: ['沈签单', '陆谈成', '韩开单', '顾成交', '许拓客', '江跑单', '郑拿下'],
+  mkt: ['沈造势', '陆出圈', '韩刷屏', '顾增长', '许种草', '江带货', '郑破圈'],
+  support: ['沈倾听', '陆解忧', '韩答疑', '顾回访', '许安抚', '江跟进', '郑兜底'],
+};
+const NAMES = Object.values(NAMES_BY_ROLE).flat();
 const SKINS = ['#f1c7a5', '#d9a67e', '#a9744f', '#f6d3b8', '#8d5a3b'];
 const HAIRS = ['#3b2418', '#1c1c22', '#c0602a', '#5a3d26', '#d8b24a', '#77777f'];
 const STYLES = ['long', 'short', 'bun', 'curly'];
@@ -510,7 +518,7 @@ function genCandidate() {
   const role = pick(Object.keys(ROLES));
   const r = Math.random(), skill = r < .25 ? 1 : r < .55 ? 2 : r < .8 ? 3 : r < .95 ? 4 : 5;
   const salary = Math.round(ROLES[role].base * CTRY().sal * (0.55 + skill * .25) * rand(.9, 1.1) / 10) * 10;
-  return { id: S.nextId++, name: pick(NAMES), role, skill, salary, energy: 100, morale: 75, ...look() };
+  return { id: S.nextId++, name: pick(NAMES_BY_ROLE[role] || NAMES), role, skill, salary, energy: 100, morale: 75, ...look() };
 }
 function refreshCandidates() { S.candidates = Array.from({ length: 4 }, genCandidate); dirty = true; }
 function freeDesk() { const used = new Set(S.staff.map(e => e.desk)); for (let i = 0; i < maxDesks(); i++) if (!used.has(i)) return i; return -1; }
