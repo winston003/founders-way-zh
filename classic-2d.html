@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Founder Tycoon</title>
+<title>创始人之路</title>
 <style>
   :root{--bg:#161821;--panel:#20232f;--line:#2f3445;--text:#e9e7f2;--muted:#8d92a8;--accent:#7c9cff;--good:#3fbf8a;--bad:#e8705f;--card:#262a38;--field:#2a2e3d}
   *{box-sizing:border-box}
@@ -120,7 +120,7 @@
 // =====================================================================
 // GAME CONFIG
 // =====================================================================
-const GOAL = 10e6;                       // win: $10M valuation
+const GOAL = 66600000;                       // win: $10M valuation
 const STORE = 'founder-tycoon-projects';
 
 // Approximate cost profiles (all in USD). Not tax advice — game approximations.
@@ -137,42 +137,42 @@ const COUNTRIES = {
 
 // Player-type presets. Any change in Advanced settings turns the project into "custom".
 const PRESETS = {
-  casual:     { n: '🎮 休闲', desc: '纯属娱乐。市场宽松，不征税，很宽容。', cfg: { country: 'global', cash: 60000, vat: false, payroll: false, incTax: false, cogs: true, lead: 1.5, conv: 1.25, churn: .7, market: 1.5, events: 'normal', bad: .3, grace: 5, loans: true, quitting: false, daySec: 45 } },
-  student:    { n: '📚 学生', desc: '学习企业如何运作。均衡，不征税。', cfg: { country: 'global', cash: 30000, vat: false, payroll: false, incTax: false, cogs: true, lead: 1, conv: 1, churn: 1, market: 1, events: 'normal', bad: .5, grace: 3, loans: true, quitting: true, daySec: 45 } },
-  challenger: { n: '🔥 挑战者', desc: '资金紧张，市场严峻，税费全开。', cfg: { country: 'global', cash: 15000, vat: true, payroll: true, incTax: true, cogs: true, lead: .75, conv: .85, churn: 1.3, market: .8, events: 'high', bad: .65, grace: 3, loans: true, quitting: true, daySec: 45 } },
-  founder:    { n: '🚀 创始人', desc: '验证一个真实想法：按你所在国家的真实成本和税费计算。可进入投资人平台。', cfg: { country: 'us', cash: 25000, vat: true, payroll: true, incTax: true, cogs: true, lead: .6, conv: .75, churn: 1.5, market: .6, events: 'normal', bad: .6, grace: 0, loans: true, quitting: true, daySec: 45 } },
+  casual:     { n: '🎮 休闲', desc: '纯属娱乐。市场宽松，不征税，很宽容。', cfg: { country: 'global', cash: 399600, vat: false, payroll: false, incTax: false, cogs: true, lead: 1.5, conv: 1.25, churn: .7, market: 1.5, events: 'normal', bad: .3, grace: 5, loans: true, quitting: false, daySec: 45 } },
+  student:    { n: '📚 学生', desc: '学习企业如何运作。均衡，不征税。', cfg: { country: 'global', cash: 199800, vat: false, payroll: false, incTax: false, cogs: true, lead: 1, conv: 1, churn: 1, market: 1, events: 'normal', bad: .5, grace: 3, loans: true, quitting: true, daySec: 45 } },
+  challenger: { n: '🔥 挑战者', desc: '资金紧张，市场严峻，税费全开。', cfg: { country: 'global', cash: 99900, vat: true, payroll: true, incTax: true, cogs: true, lead: .75, conv: .85, churn: 1.3, market: .8, events: 'high', bad: .65, grace: 3, loans: true, quitting: true, daySec: 45 } },
+  founder:    { n: '🚀 创始人', desc: '验证一个真实想法：按你所在国家的真实成本和税费计算。可进入投资人平台。', cfg: { country: 'us', cash: 166500, vat: true, payroll: true, incTax: true, cogs: true, lead: .6, conv: .75, churn: 1.5, market: .6, events: 'normal', bad: .6, grace: 0, loans: true, quitting: true, daySec: 45 } },
 };
 const PRESET_LABEL = { ...Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.n])), custom: '⚙️ 自定义' };
 
 // Every industry runs on the same engine with different parameters.
 const INDUSTRIES = {
-  saas: { n: '软件/应用（订阅制）', ref: 30, leads: 1, cogs: .1, churn: .003, market: 2500, tickets: .08, rent: 1, unit: '/月',
+  saas: { n: '软件/应用（订阅制）', ref: 200, leads: 1, cogs: .1, churn: .003, market: 2500, tickets: .08, rent: 1, unit: '/月',
     ver: v => v === 0 ? 'MVP v0.1' : `v${v}.0`, prod: 'release',
     roles: { dev: '开发人员', design: 'UX 设计师', sales: '销售', mkt: '市场营销', support: '客服支持' } },
-  ecommerce: { n: '网店', ref: 50, leads: .8, cogs: .55, churn: .009, market: 5000, tickets: .05, rent: 1, unit: '/月/每位客户',
+  ecommerce: { n: '网店', ref: 333, leads: .8, cogs: .55, churn: .009, market: 5000, tickets: .05, rent: 1, unit: '/月/每位客户',
     ver: v => v === 0 ? '上线商品目录' : `商品目录 ${v + 1}`, prod: 'catalog',
     roles: { dev: '产品', design: '设计师', sales: '销售', mkt: '市场营销', support: '订单履约' } },
-  food: { n: '咖啡馆/餐厅', ref: 45, leads: .9, cogs: .38, churn: .007, market: 1800, tickets: .04, rent: 1.6, unit: '/月/每位常客',
+  food: { n: '咖啡馆/餐厅', ref: 300, leads: .9, cogs: .38, churn: .007, market: 1800, tickets: .04, rent: 1.6, unit: '/月/每位常客',
     ver: v => v === 0 ? '开业菜单' : `菜单 ${v + 1}`, prod: 'menu',
     roles: { dev: '厨师', design: '室内设计', sales: '前厅服务', mkt: '市场营销', support: '服务' } },
-  services: { n: '代理/B2B 服务', ref: 900, leads: .1, cogs: .25, churn: .0035, market: 160, tickets: .5, rent: 1, unit: '/月/每位客户',
+  services: { n: '代理/B2B 服务', ref: 5994, leads: .1, cogs: .25, churn: .0035, market: 160, tickets: .5, rent: 1, unit: '/月/每位客户',
     ver: v => v === 0 ? '首份方案' : `打法手册 ${v}`, prod: 'playbook',
-    roles: { dev: '顾问', design: '设计师', sales: '业务拓展', mkt: 'Marketing', support: '客户经理' } },
+    roles: { dev: '顾问', design: '设计师', sales: '业务拓展', mkt: '市场营销', support: '客户经理' } },
 };
 
 const ROLES = {   // base = US monthly salary
-  dev:     { e: '💻', c: '#4f8ef7', base: 9000, verb: '正在开发产品', bub: ['⌨️', '🐛', '✅', '🔧'] },
-  design:  { e: '🎨', c: '#e86a92', base: 7500, verb: '正在打磨体验', bub: ['🎨', '✏️', '✨'] },
-  sales:   { e: '🤝', c: '#3fbf8a', base: 6500, verb: '正在跟进线索', bub: ['📞', '📧', '🤝'] },
-  mkt:     { e: '📣', c: '#f2a632', base: 7000, verb: '正在做推广', bub: ['📣', '📈', '📸'] },
-  support: { e: '🎧', c: '#a77bf0', base: 4500, verb: '正在帮助客户', bub: ['🎧', '💬', '👍'] },
+  dev:     { e: '💻', c: '#4f8ef7', base: 59940, verb: '正在开发产品', bub: ['⌨️', '🐛', '✅', '🔧'] },
+  design:  { e: '🎨', c: '#e86a92', base: 49950, verb: '正在打磨体验', bub: ['🎨', '✏️', '✨'] },
+  sales:   { e: '🤝', c: '#3fbf8a', base: 43290, verb: '正在跟进线索', bub: ['📞', '📧', '🤝'] },
+  mkt:     { e: '📣', c: '#f2a632', base: 46620, verb: '正在做推广', bub: ['📣', '📈', '📸'] },
+  support: { e: '🎧', c: '#a77bf0', base: 29970, verb: '正在帮助客户', bub: ['🎧', '💬', '👍'] },
 };
 const roleName = r => INDUSTRIES[S.industry].roles[r];
 
 const LEVELS = [   // US rent per month (scaled by country)
-  { n: '车库', rent: 1200, cost: 0 },
-  { n: '办公室', rent: 6000, cost: 25000 },
-  { n: '企业楼层', rent: 24000, cost: 100000 },
+  { n: '车库', rent: 7992, cost: 0 },
+  { n: '办公室', rent: 39960, cost: 166500 },
+  { n: '企业楼层', rent: 159840, cost: 666000 },
 ];
 
 // 员工名按岗位分池：名字就是岗位说明书（开发搭产品、销售谈单签单……）
@@ -203,11 +203,11 @@ const DESKS = [];
 const poi = (tile, face, rate, mor, emo, doing, sit) => ({ tile, face, rate, mor, emo, doing, sit, busy: null });
 const ITEMS = {
   cooler:  { n: '饮水机', ic: '💧', cost: 0, z: 0, furn: [{ t: 'cooler', x: 1, y: 2, w: 1, h: 1 }], pois: [poi([1, 3], 'up', 45, 0, '💧', '正在接水')] },
-  coffee:  { n: '咖啡机', ic: '☕', cost: 500, z: 0, mor: 3, desc: '精力恢复快得多。', furn: [{ t: 'coffee', x: 9, y: 2, w: 2, h: 1 }], pois: [poi([9, 3], 'up', 95, 2, '☕', '正在接咖啡')] },
-  board:   { n: '白板', ic: '📝', cost: 250, z: 0, desc: '产品与设计进度 +10%。', furn: [], pois: [] },
-  sofa:    { n: '沙发', ic: '🛋️', cost: 1200, z: 1, mor: 4, desc: '舒适的休息：恢复精力和士气。', furn: [{ t: 'couch', x: 14, y: 15, w: 4, h: 1 }], pois: [poi([15, 16], 'down', 110, 5, '😌', 'Resting', true), poi([16, 16], 'down', 110, 5, '📱', 'Resting', true)] },
-  snacks:  { n: '零食机', ic: '🍫', cost: 1800, z: 1, mor: 4, desc: '补充精力，还带来一点快乐。', furn: [{ t: 'vending', x: 20, y: 14, w: 1, h: 2 }], pois: [poi([19, 15], 'right', 75, 4, '🍫', '正在吃零食')] },
-  ping:    { n: '乒乓球桌', ic: '🏓', cost: 3000, z: 2, mor: 8, desc: '团队士气大幅提升。', furn: [{ t: 'pingpong', x: 24, y: 15, w: 5, h: 2 }], pois: [poi([23, 15], 'right', 55, 12, '🏓', 'Playing ping-pong'), poi([29, 15], 'left', 55, 12, '🏓', 'Playing ping-pong')] },
+  coffee:  { n: '咖啡机', ic: '☕', cost: 3330, z: 0, mor: 3, desc: '精力恢复快得多。', furn: [{ t: 'coffee', x: 9, y: 2, w: 2, h: 1 }], pois: [poi([9, 3], 'up', 95, 2, '☕', '正在接咖啡')] },
+  board:   { n: '白板', ic: '📝', cost: 1665, z: 0, desc: '产品与设计进度 +10%。', furn: [], pois: [] },
+  sofa:    { n: '沙发', ic: '🛋️', cost: 7992, z: 1, mor: 4, desc: '舒适的休息：恢复精力和士气。', furn: [{ t: 'couch', x: 14, y: 15, w: 4, h: 1 }], pois: [poi([15, 16], 'down', 110, 5, '😌', '正在休息', true), poi([16, 16], 'down', 110, 5, '📱', '正在休息', true)] },
+  snacks:  { n: '零食机', ic: '🍫', cost: 11988, z: 1, mor: 4, desc: '补充精力，还带来一点快乐。', furn: [{ t: 'vending', x: 20, y: 14, w: 1, h: 2 }], pois: [poi([19, 15], 'right', 75, 4, '🍫', '正在吃零食')] },
+  ping:    { n: '乒乓球桌', ic: '🏓', cost: 19980, z: 2, mor: 8, desc: '团队士气大幅提升。', furn: [{ t: 'pingpong', x: 24, y: 15, w: 5, h: 2 }], pois: [poi([23, 15], 'right', 55, 12, '🏓', '正在打乒乓球'), poi([29, 15], 'left', 55, 12, '🏓', '正在打乒乓球')] },
 };
 const PLANT_SPOTS = [[1, 18], [10, 18], [12, 2], [20, 18], [22, 2], [30, 18]];
 const zoneOpen = z => z < S.level;
@@ -237,7 +237,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => {
-  const a = Math.abs(n), s = n < 0 ? '−$' : '$';
+  const a = Math.abs(n), s = n < 0 ? '−¥' : '¥';
   if (a >= 1e9) return s + (a / 1e9).toFixed(2) + 'B';
   if (a >= 1e6) return s + (a / 1e6).toFixed(2) + 'M';
   if (a >= 1e4) return s + (a / 1e3).toFixed(1) + 'k';
@@ -257,7 +257,7 @@ const minPerSec = () => 540 / S.cfg.daySec;
 // Score multiplier derived from the settings, so custom games rank fairly.
 function multOf(c) {
   const ct = COUNTRIES[c.country];
-  const m = Math.pow(30000 / c.cash, .3) * Math.pow(c.lead, -.7) * Math.pow(c.conv, -.9) * Math.pow(c.churn, .6) * Math.pow(c.market, -.3)
+  const m = Math.pow(199800 / c.cash, .3) * Math.pow(c.lead, -.7) * Math.pow(c.conv, -.9) * Math.pow(c.churn, .6) * Math.pow(c.market, -.3)
     * (c.vat ? 1.12 : 1) * (c.payroll ? 1.08 : 1) * (c.incTax ? 1.06 : 1) * (c.cogs ? 1 : .85)
     * (1 + (c.bad - .5) * .6) * (c.grace === 0 ? 1.1 : c.grace >= 5 ? .9 : 1) * (c.loans ? 1 : 1.05)
     * ({ off: .8, low: .9, normal: 1, high: 1.08 }[c.events]) * Math.pow(ct.sal / .35, .25);
@@ -330,7 +330,7 @@ const campaignCost = () => 600 * S.level;
 const maxDesks = () => S.level * 4;
 const moraleTarget = () => clamp(55 + S.plants * 3 + Object.entries(ITEMS).reduce((s, [k, it]) => s + (S.items[k] && zoneOpen(it.z) ? it.mor || 0 : 0), 0), 0, 95);
 const effOf = e => e.skill * (0.6 + e.morale / 250) * (e.energy < 15 ? .5 : 1);
-const loanMax = () => Math.round(Math.max(5000, mrr() * netFactor() * 3) / 1000) * 1000;
+const loanMax = () => Math.round(Math.max(33300, mrr() * netFactor() * 3) / 1000) * 1000;
 
 function newCustomer(a) {
   S.customers++;
@@ -424,9 +424,9 @@ function milestone() {
     ['c1000', () => S.customers >= 1000, '🏟️ 1000 位客户'],
     ['v1', () => S.version >= 1, '🚀 首次发布'],
     ['h1', () => employees().length >= 1, '🧑‍💼 首位招聘'],
-    ['m1', () => mrr() >= 2000, '💵 $2k 月收入'],
-    ['m10', () => mrr() >= 20000, '💰 $20k 月收入'],
-    ['val1', () => v >= 2e6, '📈 $2M 估值'],
+    ['m1', () => mrr() >= 13320, '💵 ¥13.3k 月收入'],
+    ['m10', () => mrr() >= 133200, '💰 ¥133.2k 月收入'],
+    ['val1', () => v >= 13320000, '📈 ¥13.32M 估值'],
   ];
   for (const [k, c, t] of M) if (!S.milestones[k] && c()) { S.milestones[k] = S.day; toast(t, 'good'); log('🏅 ' + t); }
   if (!S.won && v >= GOAL) {
@@ -437,9 +437,9 @@ function milestone() {
 
 function investorCheck() {
   const OFF = [
-    { k: 'angel', mrr: 2000, amt: 50000, p: 10, who: '一位天使投资人' },
-    { k: 'seed', mrr: 12000, amt: 400000, p: 15, who: '一家种子基金' },
-    { k: 'seriesA', mrr: 60000, amt: 3e6, p: 20, who: '一家风险投资机构（A 轮）' },
+    { k: 'angel', mrr: 13320, amt: 333000, p: 10, who: '一位天使投资人' },
+    { k: 'seed', mrr: 79920, amt: 2664000, p: 15, who: '一家种子基金' },
+    { k: 'seriesA', mrr: 399600, amt: 19980000, p: 20, who: '一家风险投资机构（A 轮）' },
   ];
   for (const o of OFF) if (!S.offers[o.k] && mrr() >= o.mrr) {
     S.offers[o.k] = true;
@@ -458,17 +458,17 @@ const EVENTS = [
   { good: true, cond: () => S.version >= 2, run() { S.buzz += 15; modal('📰 媒体报道', `<p>一家商业媒体写了关于 ${esc(S.name)} 的报道。</p><p class="note">热度 +15</p>`, [{ t: '发到 LinkedIn 上！' }]); } },
   { good: true, once: 'grant', cond: () => S.day > 7, run() {
     modal('🏛️ 创新补助', `<p>政府创新补助开始申请，获批要求产品质量 ≥ 35（你的为 ${Math.round(S.quality)}）。</p>`, [
-      { t: '申请', f() { if (S.quality >= 35) { S.cash += 30000; S.raised += 30000; toast('🏛️ 你赢得了 $30k 补助，无需出让股权！', 'good'); log('🏛️ 赢得了 $30k 补助。'); } else { toast('🏛️ 被拒：产品还太早期。', 'bad'); S.once.grant = false; } } },
+      { t: '申请', f() { if (S.quality >= 35) { S.cash += 199800; S.raised += 199800; toast('🏛️ 你赢得了 ¥199.8k 补助，无需出让股权！', 'good'); log('🏛️ 赢得了 ¥199.8k 补助。'); } else { toast('🏛️ 被拒：产品还太早期。', 'bad'); S.once.grant = false; } } },
       { t: '暂不申请', sec: true, f() { S.once.grant = false; } }]);
   } },
   { good: true, cond: () => true, run() {
-    const c = 1200;
+    const c = 7992;
     modal('🎪 创业展会', `<p>一个展位要 ${money(c)}，通常能带来不少感兴趣的人。</p>`, [
       { t: `去（${money(c)}）`, cost: c, f() { S.cash -= c; const l = Math.round(rand(12, 30) * CFG().lead); S.pipeline += l; log(`🎪 展会带来了 ${l} 条线索。`); } },
       { t: '跳过', sec: true }]);
   } },
   { cond: () => S.customers > 20, run() {
-    const c = Math.round(500 + S.customers * 3);
+    const c = Math.round(3330 + S.customers * 20);
     modal('🔥 服务中断！', '<p>你的客户无法使用服务。要花钱请外部紧急支援吗？</p>', [
       { t: `支付 ${money(c)}`, cost: c, f() { S.cash -= c; } },
       { t: '自己修（会流失一些客户）', sec: true, f() { const l = Math.round(S.customers * .06 * CFG().churn); S.customers -= l; S.coverage *= .8; log(`🔥 这次中断导致 ${l} 位客户流失。`); } }]);
@@ -480,7 +480,7 @@ const EVENTS = [
       { t: '拒绝', sec: true, f() { e.morale -= 30; } }]);
   } },
   { cond: () => S.customers > 50, run() {
-    const c = 2400;
+    const c = 15984;
     modal('⚔️ 出现了一个竞争对手', '<p>另一家公司推出了类似的产品，而且更便宜。</p>', [
       { t: `用一次推广反击（${money(c)}）`, cost: c, f() { S.cash -= c; S.buzz += 15; } },
       { t: '置之不理（−热度，会流失一些客户）', sec: true, f() { S.buzz = Math.max(0, S.buzz - 25); S.customers = Math.round(S.customers * (1 - .05 * CFG().churn)); } }]);
@@ -702,7 +702,7 @@ const stars = n => `<span class="stars">${'★'.repeat(n)}<span style="opacity:.
 function render() {
   dirty = false;
   panel.innerHTML = tab === 'company' ? rCompany() : tab === 'team' ? rTeam() : tab === 'office' ? rOffice() : tab === 'pitch' ? rPitch()
-    : '<h3>日志</h3><div class="log">' + S.log.map(l => `<p><span class="t">D${l.d} ${l.t}</span>${l.html}</p>`).join('') + '</div>';
+    : '<h3>日志</h3><div class="log">' + S.log.map(l => `<p><span class="t">第${l.d}天 ${l.t}</span>${l.html}</p>`).join('') + '</div>';
   const pr = document.getElementById('price'); if (pr) pr.oninput = () => { S.price = +pr.value; refresh(); };
   const fr = document.getElementById('frole'); if (fr) fr.onchange = () => { S.staff[0].role = fr.value; dirty = true; };
   refresh();
@@ -757,7 +757,7 @@ function rTeam() {
   h += S.candidates.map(c => `<div class="cand"><div class="dot" style="background:${ROLES[c.role].c}">${ROLES[c.role].e}</div>
     <div style="flex:1;min-width:0"><b>${esc(c.name)}</b> ${stars(c.skill)}<small class="note" style="display:block">${roleName(c.role)} · ${money(c.salary)}/mo</small></div>
     <button class="btn" data-act="hire" data-id="${c.id}" ${full ? 'disabled data-lock="1"' : ''}>招聘</button></div>`).join('');
-  h += `<button class="btn sec" style="width:100%;margin-top:4px" data-act="cands" data-cost="300">🔎 寻找其他候选人（${money(300)}）</button>
+  h += `<button class="btn sec" style="width:100%;margin-top:4px" data-act="cands" data-cost="1998">🔎 寻找其他候选人（${money(1998)}）</button>
   <h3>每个角色负责什么</h3><p class="note">
     ${ROLES.dev.e} <b>${roleName('dev')}</b>：开发下一个 ${I().prod}（提升质量）。<br>
     ${ROLES.design.e} <b>${roleName('design')}</b>：打磨下一个 ${I().prod}，让质量提升更大。<br>
@@ -779,7 +779,7 @@ function rOffice() {
   }
   const spots = S.level * 2;
   h += `<div class="item"><span class="ic">🪴</span><div style="flex:1"><b>植物（${S.plants}/${spots}）</b><small>每盆为整个团队 +3 士气</small></div>
-    ${S.plants < spots ? `<button class="btn" data-act="plant" data-cost="60">${money(60)}</button>` : '<span class="note">已满</span>'}</div>
+    ${S.plants < spots ? `<button class="btn" data-act="plant" data-cost="400">${money(400)}</button>` : '<span class="note">已满</span>'}</div>
     <p class="note">团队士气目标：<b data-v="mtarget"></b>。更舒适的办公室意味着更有生产力的团队。</p>`;
   return h;
 }
@@ -839,19 +839,19 @@ panel.addEventListener('click', e => {
   switch (el.dataset.act) {
     case 'sel': selectedId = selectedId === id ? null : id; dirty = true; break;
     case 'hire': hire(id); break;
-    case 'cands': S.cash -= 300; refreshCandidates(); break;
+    case 'cands': S.cash -= 1998; refreshCandidates(); break;
     case 'raise': { const p = S.staff.find(x => x.id === id); p.salary = Math.round(p.salary * 1.1 / 10) * 10; p.morale = Math.min(100, p.morale + 25); toast(`💸 ${esc(p.name)} 很开心`, 'good'); dirty = true; break; }
     case 'fire': { const p = S.staff.find(x => x.id === id); modal(`解雇 ${esc(p.name)} 吗？`, '<p class="note">团队其他人会损失一些士气。</p>', [{ t: '是的，解雇', f() { fire(p); } }, { t: '取消', sec: true }]); break; }
     case 'campaign': S.cash -= campaignCost(); S.buzz += 10 * S.level; toast('📣 推广已启动'); log(`📣 付费推广（${money(campaignCost())}）。`); break;
     case 'loan': {
       const amt = loanMax(), r = CTRY().loan, n = 365, dr = r / 365, daily = amt * dr / (1 - Math.pow(1 + dr, -n));
-      modal('🏦 Bank loan', `<p>借款 <b>${money(amt)}</b>，年利率 ${pct(r)}，在 12 个月内按日偿还（${money(daily)}/天，${money(daily * 30)}/月）。</p><p class="note">总还款 ≈ ${money(daily * n)}。这笔债务将从你的估值中扣除。</p>`,
+      modal('🏦 银行贷款', `<p>借款 <b>${money(amt)}</b>，年利率 ${pct(r)}，在 12 个月内按日偿还（${money(daily)}/天，${money(daily * 30)}/月）。</p><p class="note">总还款 ≈ ${money(daily * n)}。这笔债务将从你的估值中扣除。</p>`,
         [{ t: '接受贷款', f() { S.cash += amt; S.loan = { bal: amt, rate: r, daily }; log(`🏦 贷了 ${money(amt)} 的贷款。`); } }, { t: '取消', sec: true }]);
       break;
     }
     case 'upgrade': { const N = LEVELS[S.level]; S.cash -= N.cost; S.level++; rebuildSolid(); toast(`🏢 搬到了 ${N.n}！`, 'good'); log(`🏢 搬到了 <b>${N.n}</b>。`); refreshCandidates(); dirty = true; break; }
     case 'buy': { const k = el.dataset.k; S.cash -= ITEMS[k].cost; S.items[k] = true; rebuildSolid(); toast(`${ITEMS[k].ic} ${ITEMS[k].n} 已安装`); log(`${ITEMS[k].ic} 已购买：${ITEMS[k].n}.`); dirty = true; break; }
-    case 'plant': S.cash -= 60; S.plants++; rebuildSolid(); dirty = true; break;
+    case 'plant': S.cash -= 400; S.plants++; rebuildSolid(); dirty = true; break;
     case 'real': S.realInterest = el.checked; save(); return;
     case 'copy': copyPitch(); return;
   }
@@ -859,7 +859,7 @@ panel.addEventListener('click', e => {
 });
 function copyPitch() {
   const [V] = vals(), c = S.cfg;
-  const txt = `${S.name} (${I().n})\n"${S.pitch}"\n问题：${S.problem}\n目标客户：${S.customer}\n\n在 Founder Tycoon 中模拟（${PRESET_LABEL[S.preset]}, ${COUNTRIES[c.country].n}，第 ${S.day}）：\n- 月收入：${V.mrr}\n- 客户：${V.cust}\n- 7 日增长：${V.g7}\n- 满意度：${V.sat}\n- 团队：${V.team}\n- 模拟估值：${V.val}\n\n（模拟：这些不是真实结果。）`;
+  const txt = `${S.name} (${I().n})\n"${S.pitch}"\n问题：${S.problem}\n目标客户：${S.customer}\n\n在创始人之路中模拟（${PRESET_LABEL[S.preset]}, ${COUNTRIES[c.country].n}，第 ${S.day}）：\n- 月收入：${V.mrr}\n- 客户：${V.cust}\n- 7 日增长：${V.g7}\n- 满意度：${V.sat}\n- 团队：${V.team}\n- 模拟估值：${V.val}\n\n（模拟：这些不是真实结果。）`;
   navigator.clipboard?.writeText(txt).then(() => toast('📋 介绍已复制'), () => toast('无法复制', 'bad'));
 }
 
@@ -895,7 +895,7 @@ let homeTab = 'projects', rankFilter = 'all';
 const SETTINGS = [
   ['h', '经济与税收'],
   ['country', '成本概况', '工资、房租、税率和贷款利率（约数）。', 'select', Object.entries(COUNTRIES).map(([k, c]) => [k, c.n])],
-  ['cash', '启动资金（美元）', '你的积蓄或种子前资金。', 'number', [1000, 500000, 1000]],
+  ['cash', '启动资金（人民币）', '你的积蓄或种子前资金。', 'number', [6660, 3330000, 1000]],
   ['vat', '销售税 / 增值税', '每笔销售的一部分交给政府。', 'check'],
   ['payroll', '雇主工资税', '工资之外的社保等费用。', 'check'],
   ['incTax', '企业所得税', '每 30 天按利润缴纳。', 'check'],
@@ -909,7 +909,7 @@ const SETTINGS = [
   ['h', '风险与人员'],
   ['events', '随机事件', '事情发生的频率。', 'select', [['off', '关闭'], ['low', '罕见'], ['normal', '普通'], ['high', '频繁']]],
   ['bad', '负面事件占比', '0 = 只有好消息，1 = 只有问题。', 'range', [0, 1, .05]],
-  ['grace', '破产宽限期（天）', '资金低于 $0 后仍可维持的天数。', 'number', [0, 30, 1]],
+  ['grace', '破产宽限期（天）', '资金低于 ¥0 后仍可维持的天数。', 'number', [0, 30, 1]],
   ['quitting', '不开心的员工会离职', '', 'check'],
   ['daySec', '一天时长（1 倍速下的秒数）', '', 'select', [[30, '30 秒'], [45, '45 秒'], [60, '60 秒'], [90, '90 秒']]],
 ];
@@ -929,7 +929,7 @@ function readCfg(form) {
     const k = el.dataset.cfg;
     c[k] = el.type === 'checkbox' ? el.checked : (k === 'country' || k === 'events') ? el.value : +el.value;
   });
-  c.cash = clamp(c.cash || 1000, 1000, 500000); c.grace = clamp(Math.round(c.grace || 0), 0, 30);
+  c.cash = clamp(c.cash || 6660, 6660, 3330000); c.grace = clamp(Math.round(c.grace || 0), 0, 30);
   return c;
 }
 function showHome() {
@@ -937,7 +937,7 @@ function showHome() {
   document.getElementById('home').hidden = false;
   const all = Object.values(allProjects());
   const tabBtn = (k, l) => `<button class="btn ${homeTab === k ? '' : 'sec'}" data-h="${k}">${l}</button>`;
-  let h = `<p class="logo">Founder <span>Tycoon</span></p><p class="sub">创建你的项目，发展你的公司，看看这个想法在现实中是否可行。</p>
+  let h = `<p class="logo">创始人<span>之路</span></p><p class="sub">创建你的项目，发展你的公司，看看这个想法在现实中是否可行。</p>
   <div class="hometabs">${tabBtn('projects', '🗂️ 我的项目')}${tabBtn('new', '➕ 新项目')}${tabBtn('ranking', '🏆 排行榜')}</div>`;
   if (homeTab === 'projects') {
     h += all.length ? all.sort((a, b) => b.created - a.created).map(p => `<div class="proj"><div class="grow"><b>${esc(p.name)}</b> <span class="diff d-${p.preset}">${PRESET_LABEL[p.preset]}</span>${p.over ? ' 💸' : p.won ? ' 🦄' : ''}
