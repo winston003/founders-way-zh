@@ -583,9 +583,10 @@ function buildWorld(st) {
   const wallGroup = test => { const g = new THREE.Group(); world.add(g); walls.push({ g, test }); return g; };
   const back = wallGroup(() => camera.position.z < 0);
   box(back, W + 2 * T, H, T, wallC, W / 2, 0, -T / 2); box(back, W + 2 * T, .12, T + .04, TRIM, W / 2, H, -T / 2);
+  if (!winMat) winMat = new THREE.MeshBasicMaterial({ color: WIN_DAY.clone() });   // 独立材质：昼夜只染窗玻璃，不染街景玻璃门
   for (let x = 1; x + 2 <= W - 1; x += 4) {
     box(back, 2, 1.12, .05, '#252839', x + 1, .85, .025, false);
-    box(back, 1.84, .98, .02, basic('#bfe7ff'), x + 1, .92, .055, false);
+    box(back, 1.84, .98, .02, winMat, x + 1, .92, .055, false);
     box(back, .06, .98, .03, '#252839', x + 1, .92, .06, false);
   }
   const ct = canvasTex(64, 64, () => { }, false);
@@ -626,7 +627,7 @@ function buildWorld(st) {
   const dm = new THREE.MeshBasicMaterial({ color: '#2fa66d', transparent: true, opacity: .45, depthWrite: false }); owned.push(dm);
   dyn.doorMark = plane(world, .9, .9, dm, door[0] + .5, door[1] + .5, .025);
   // furniture
-  if (st.furn.some(f => f.k === 'board')) dyn.board = { t: canvasTex(256, 140, () => { }, false), sig: null };
+  if (st.furn.some(f => f.k === 'board')) dyn.board = { t: canvasTex(512, 280, () => { }, false), sig: null };
   for (const f of st.furn) {
     if (st === S && build.hold && !build.isNew && f.id === build.hold.id) continue;
     const g = makeFurn(f.k, f.id, f); placeFurn(g, f); world.add(g); furnGroups.push(g);
@@ -757,7 +758,14 @@ function makeFurn(k, fid, f) {
       cyl(g, .24, .38, '#b5653c', 0, 0, 0); cyl(g, .27, .06, '#c87849', 0, .36, 0);
       rbox(g, .42, .38, .42, .14, '#2f8f4e', 0, .45, 0); rbox(g, .3, .3, .3, .11, '#46b56a', .05, .8, -.03); rbox(g, .2, .22, .2, .08, '#3aa35c', -.12, .72, .12);
       break;
-    case 'lamp': cyl(g, .2, .05, '#2d2f36', 0, 0, 0); cyl(g, .03, 1.45, '#2d2f36', 0, .05, 0); mesh(CONE, g, .5, .32, .5, basic('#ffe7a8'), 0, 1.4, 0, false); break;
+    case 'lamp':
+      cyl(g, .2, .05, '#2d2f36', 0, 0, 0); cyl(g, .03, 1.45, '#2d2f36', 0, .05, 0);
+      if (!lampMat) lampMat = new THREE.MeshBasicMaterial({ color: LAMP_OFF.clone() });
+      if (!glowMat) glowMat = new THREE.MeshBasicMaterial({ color: '#fff0c0', transparent: true, opacity: 0, depthWrite: false });
+      mesh(CONE, g, .5, .32, .5, lampMat, 0, 1.4, 0, false);
+      // 地面光晕只在真实家具上加（幽灵预览会频繁重建，不能往 owned 里塞几何）
+      if (live) { const gl = new THREE.Mesh(new THREE.CircleGeometry(1.05, 24), glowMat); gl.rotation.x = -Math.PI / 2; gl.position.y = .022; g.add(gl); owned.push(gl.geometry); }
+      break;
     case 'shelf': {
       // a hollow cabinet (back, sides, top, base, shelves) with the books set back inside, so nothing shares a surface
       const W = 1.8, Hh = 1.9, D = .4, z0 = -.25, wood = '#7f5634', dark = '#5e3d27';
@@ -817,18 +825,48 @@ function makeFurn(k, fid, f) {
   }
   return g;
 }
+// 白板演「你还不知道的事」：跑过压力测试就画 100 futures 的分布（死局那根红色），
+// 旁边一张便利贴写龙卷风图排第一的假设；没跑过就只画一个大问号。
+// 没有 idea 模型（纯行业预设）或 ?board=mrr 时退回原来的 MRR 折线。
+// 贴图分辨率是 512×280：世界尺寸不变，像素翻四倍，拉近看不糊。
 function drawBoard() {
   const b = dyn.board; if (!b) return;
   const sceneView = typeof FWUI !== 'undefined' ? FWUI.scene() : null;
-  const hs = sceneView ? sceneView.hist : (S || MENU_ST).hist.slice(-12), sig = hs.join(',');
+  const hs = sceneView ? sceneView.hist : (S || MENU_ST).hist.slice(-12);
+  const stress = sceneView ? sceneView.stress : null, hasIdea = sceneView ? sceneView.hasIdea : false;
+  const forceMrr = typeof location !== 'undefined' && /[?&]board=mrr/.test(location.search);
+  const mode = !hasIdea || forceMrr ? 'mrr' : stress && stress.hist ? 'futures' : 'unknown';
+  const tor = stress && stress.tornado && stress.tornado.length ? stress.tornado[0] : null;
+  const sig = mode + '|' + hs.join(',') + '|' + (stress ? stress.day + ':' + stress.months + ':' + stress.runs : '') + '|' + (tor ? tor.k + tor.rho : '');
   if (sig === b.sig) return; b.sig = sig;
   const { c, g } = b.t.userData, w = c.width, h = c.height;
   g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#1f2a44'; g.font = '700 18px Nunito, sans-serif'; g.fillText(tr('MRR'), 12, 24);
-  if (hs.length > 1) {
-    const mx = Math.max(...hs, 1); g.strokeStyle = '#3fbf8a'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
-    hs.forEach((v, i) => { const px = 20 + i / (hs.length - 1) * (w - 40), py = h - 14 - v / mx * (h - 44); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
-  } else { g.fillStyle = '#ffd27e'; g.fillRect(50, 50, 70, 22); g.fillStyle = '#ff9ab8'; g.fillRect(130, 64, 60, 22); }
+  g.fillStyle = '#1f2a44'; g.textBaseline = 'alphabetic';
+  if (mode === 'mrr') {
+    g.font = '700 36px Nunito, sans-serif'; g.fillText(tr('MRR'), 24, 48);
+    if (hs.length > 1) {
+      const mx = Math.max(...hs, 1); g.strokeStyle = '#3fbf8a'; g.lineWidth = 10; g.lineJoin = 'round'; g.beginPath();
+      hs.forEach((v, i) => { const px = 40 + i / (hs.length - 1) * (w - 80), py = h - 28 - v / mx * (h - 88); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+    } else { g.fillStyle = '#ffd27e'; g.fillRect(100, 100, 140, 44); g.fillStyle = '#ff9ab8'; g.fillRect(260, 128, 120, 44); }
+  } else if (mode === 'unknown') {
+    g.font = '700 30px Nunito, sans-serif'; g.fillText(tr('What could go wrong?'), 24, 52);
+    g.fillStyle = '#c9ccd3'; g.font = '900 150px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('?', w / 2, h - 34); g.textAlign = 'left';
+    g.fillStyle = '#66708a'; g.font = '700 24px Nunito, sans-serif'; g.fillText(tr('Run 100 futures'), 24, h - 24);
+  } else {
+    g.font = '700 26px Nunito, sans-serif'; g.fillText(tr('Stress test ({} months, {} worlds)').replace('{}', stress.months).replace('{}', stress.runs), 24, 44);
+    const n = stress.hist.length, bx = 24, bw = (w - 48) / n, hm = Math.max(...stress.hist, 1), top = 62, bot = h - 46;
+    stress.hist.forEach((v, i) => { g.fillStyle = i === 0 ? '#e0573f' : '#2f7de1'; const bh = v / hm * (bot - top); g.fillRect(bx + i * bw + 3, bot - bh, bw - 6, Math.max(bh, 3)); });
+    g.fillStyle = '#66708a'; g.font = '700 22px Nunito, sans-serif';
+    g.fillText(money(0), 24, h - 18); g.textAlign = 'right'; g.fillText(money(stress.mx), w - 24, h - 18); g.textAlign = 'left';
+    if (tor && typeof ASSUME !== 'undefined' && ASSUME[tor.k]) {   // 便利贴：龙卷风图排第一的假设
+      const A = ASSUME[tor.k], nw = 150, nh = 62, nx = w - nw - 20, ny = 54;
+      g.fillStyle = '#ffe27e'; g.fillRect(nx, ny, nw, nh);
+      g.fillStyle = '#1f2a44'; g.font = '800 22px Nunito, sans-serif'; g.textAlign = 'center';
+      g.fillText(A.ic + ' ' + tr(A.n).slice(0, 12), nx + nw / 2, ny + 28);
+      g.fillStyle = '#66708a'; g.font = '700 18px Nunito, sans-serif'; g.fillText(Math.round(tor.rho * tor.rho * 100) + '%', nx + nw / 2, ny + 50);
+      g.textAlign = 'left';
+    }
+  }
   b.t.needsUpdate = true;
 }
 function drawClock(min) {
@@ -1087,7 +1125,10 @@ function clickAt(e) {
   }
   if (deskPick != null) return finishDeskPick(furnAt(e.clientX, e.clientY));
   const a = actorAt(e.clientX, e.clientY);
-  if (a) { if (a.emp.visitor) toast(`🕴️ A partner from ${esc(a.emp.firm)} is touring your office.`); else selectPerson(a.emp.id); }
+  if (a) { if (a.emp.visitor) toast(`🕴️ A partner from ${esc(a.emp.firm)} is touring your office.`); else selectPerson(a.emp.id); return; }
+  // 点白板 = 打开验证窗口里的压力测试。白板演的是「你还不知道的事」，看到就得能立刻去测。
+  const f = furnAt(e.clientX, e.clientY);
+  if (f && f.k === 'board' && typeof openWin === 'function') openWin('validate');
 }
 if (gl) {
   const cv = gl.domElement, ptrs = new Map(); let drag = null;
@@ -1147,6 +1188,11 @@ function keyCam(dt) {
 }
 
 // ---------- light follows the working day ----------
+// 傍晚亮灯：窗玻璃与灯罩都是不受光材质（MeshBasicMaterial），改颜色就等于发光——
+// 不升级渲染器、不加光源，零迁移风险。窗与灯各用一份独立材质，避免连带染到街景玻璃门。
+let winMat = null, lampMat = null, glowMat = null;
+const WIN_DAY = new THREE.Color('#bfe7ff'), WIN_EVE = new THREE.Color('#ffd98a'), WIN_NIGHT = new THREE.Color('#2a3350');
+const LAMP_OFF = new THREE.Color('#ffe7a8'), LAMP_ON = new THREE.Color('#fff8dc');
 const tmpC = new THREE.Color(), C_MORN = new THREE.Color('#ffe2b8'), C_NOON = new THREE.Color('#fff8ec'), C_EVE = new THREE.Color('#ff9f5a');
 const SKY_EVE = new THREE.Color('#f2b68c'), SKY_NIGHT = new THREE.Color('#1d2440');
 function dayLight(min, night) {
@@ -1157,6 +1203,11 @@ function dayLight(min, night) {
   sun.position.set(RW / 2 - 26 + t * 40, 30 - Math.abs(t - .5) * 14, RD / 2 + 18);
   scene.background.copy(SKY); if (t > .7) scene.background.lerp(SKY_EVE, (t - .7) / .3 * .7); if (night > 0) scene.background.lerp(SKY_NIGHT, night);
   scene.fog.color.copy(scene.background);
+  // 房间回应天色：傍晚窗玻璃转暖黄、入夜转暗蓝；灯与地面光晕同步亮起。
+  const eve = clamp((t - .62) / .3, 0, 1), lit = clamp(eve * .9 + night * .6, 0, 1);
+  if (winMat) { winMat.color.copy(WIN_DAY).lerp(WIN_EVE, eve).lerp(WIN_NIGHT, night * .85); }
+  if (lampMat) lampMat.color.copy(LAMP_OFF).lerp(LAMP_ON, lit);
+  if (glowMat) glowMat.opacity = .34 * lit;
 }
 
 
